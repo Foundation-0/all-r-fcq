@@ -1,0 +1,16 @@
+.lake/
+*.olean
+*.olean.private
+*.olean.server
+*.ilean
+*.ir
+*.trace
+*.o
+*.obj
+*.a
+*.bc
+*.so
+*.dll
+*.dylib
+__pycache__/
+.DS_Store

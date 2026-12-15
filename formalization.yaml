@@ -1,0 +1,354 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/99c678e569c7c4c0772db297c5ddd5e4c9b6322e/schema/v0.4.schema.json
+version: "v0.4"
+
+project:
+  name: "All-r Fuss-Catalan Quasimodular Master Formula, Lagrange-Burgers Spectral-Gap Threshold, and k = 13 Ramanujan Delta Onset"
+  description: >-
+    Paul D. Hanna's bilateral triangular-number power-series families x y A_r(x, y)^r =
+    ∑_{m ∈ ℤ} (-1)^m x^(m(m+1)/2) A_r(x, y)^m (OEIS A355350 at r = 0, OEIS A355360 at r = 1)
+    reduce under the Lagrange compositional flow F_r(u) = Φ(u · F_r(u)^r) to a closed-form
+    quasimodular hierarchy indexed simultaneously by column k ≥ 1 and rational parameter r ∈ ℚ.
+    Working strictly inside pure Lean 4.36.0 (Init only, zero external dependencies), this
+    formalisation establishes four linked results inside the formal graded Ramanujan
+    differential algebra ℚ[[E₂, E₄, E₆]]: (1) existence, uniqueness, additive flow group law,
+    and a general spectral-gap Lagrange-Burgers threshold law over arbitrary commutative
+    ℚ-algebras separating the zero-defect window (k < g), linear perturbation window
+    (g ≤ k < 2g), and sharp quadratic Burgers onset at k = 2g; (2) the Ramanujan derivation
+    laws on ℚ[[E₂, E₄, E₆]], an abstract covariant differential ladder factoring J_m = c_m · J₀,
+    the universal all-k, all-r Master Formula F_{r,k} = (1/k) ∑_{j=0}^{⌊(k-1)/2⌋}
+    (β_k(r)^{k-1-2j}/(k-1-2j)!) Ψ_{k,j} with β_k(r) = r k + (k + 2)/2, exact weight grading
+    wt(F_{r,k}) ≤ 2⌊(k-1)/2⌋, and a critical-line parity dichotomy at r = -1/2 - 1/k where all
+    even columns vanish identically and all odd columns collapse to pure top weight k - 1;
+    (3) exact symbolic all-r divisor-sum closed forms for Columns k = 1..8, exact k = 6 Burgers
+    cube completion via Ramanujan's quadratic closure for Σ₁², and the root-collapse dichotomy
+    contrasting the multiple Σ₁-roots at k = 5, 6 with the k - 1 simple rational roots of the
+    Fuss-Catalan numbers; and (4) the sharp k = 13 Ramanujan Δ cusp-form onset in weight 12,
+    proved across all r ∈ ℚ in both canonical decompositions of M̃₁₂ with r-independent
+    Δ-coefficients -109967/150450048000 (modulo θ(M̃₁₀)) and +32539/40120012800 (modulo
+    E₂ M̃₁₀). All proofs operate in the formal differential algebra ℚ[[E₂, E₄, E₆]]; the
+    analytic q-series embedding and Jacobi's 1829 cube identity are outside the scope of this
+    formalisation.
+  authors:
+    - "Ahraz Arifuddin"
+  responsible_maintainers:
+    - "Ahraz Arifuddin"
+  license: "Apache-2.0"
+
+classification:
+  arxiv:
+    - "math.NT"
+    - "math.CO"
+  msc2020:
+    - "11F11"
+    - "11P81"
+    - "05A15"
+    - "05A17"
+    - "13F25"
+    - "68V20"
+
+sources:
+  - title: "All-r Fuss-Catalan Quasimodular Master Formula, Lagrange-Burgers Spectral-Gap Threshold, and k = 13 Ramanujan Delta Onset (Pure-Init Lean 4 Formalisation)"
+    authors:
+      - "Ahraz Arifuddin"
+    type: "original-proof"
+    relationship: "other"
+    author_endorsement: "participated"
+    note: >-
+      First formalised presentation of the general commutative ℚ-algebra Lagrange-Burgers
+      spectral-gap threshold law, the universal all-r all-k quasimodular Master Formula F_{r,k},
+      the critical-line parity dichotomy at r = -1/2 - 1/k, exact all-r closed forms for Columns
+      k = 1..8, the k = 6 Burgers cube completion, and the sharp k = 13 Ramanujan Δ cusp-form
+      onset in weight 12.
+  - title: "Sequence A355350 in The On-Line Encyclopedia of Integer Sequences"
+    authors:
+      - "Paul D. Hanna"
+    id: "https://oeis.org/A355350"
+    type: "web post"
+    location: "https://oeis.org/A355350 (June 2022)"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: >-
+      Motivating r = 0 bilateral triangular-number power-series equation x y = ∑_{m ∈ ℤ} (-1)^m
+      x^(m(m+1)/2) A(x, y)^m and column-1/column-2 coloured-partition conjectures.
+  - title: "Sequence A355360 in The On-Line Encyclopedia of Integer Sequences"
+    authors:
+      - "Paul D. Hanna"
+    id: "https://oeis.org/A355360"
+    type: "web post"
+    location: "https://oeis.org/A355360 (July 2022)"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: >-
+      Motivating r = 1 sibling equation x y A(x, y) = ∑_{m ∈ ℤ} (-1)^m x^(m(m+1)/2) A(x, y)^m.
+  - title: "On certain arithmetical functions"
+    authors:
+      - "Srinivasa Ramanujan"
+    id: "Ramanujan 1916, Trans. Cambridge Philos. Soc. 22 (1916), no. 9, 159-184"
+    type: "paper"
+    location: "Transactions of the Cambridge Philosophical Society 22 (1916), no. 9, 159-184"
+    relationship: "background"
+    author_endorsement: "n/a"
+    note: >-
+      Classical source of the differential system for (E₂, E₄, E₆), the quadratic identity for
+      Σ₁², and the discriminant cusp form Δ = (E₄³ - E₆²)/1728.
+  - title: "A generalized Jacobi theta function and quasimodular forms"
+    authors:
+      - "Masanobu Kaneko"
+      - "Don Zagier"
+    id: "https://doi.org/10.1007/978-1-4612-4264-2_6"
+    type: "paper"
+    location: "The Moduli Space of Curves, Progress in Mathematics 129 (1995), 165-172"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: >-
+      Foundational structure theory of the graded ring of quasimodular forms ℚ[E₂, E₄, E₆]
+      under the Ramanujan derivation θ = q d/dq.
+  - title: "MacMahon's sum-of-divisors functions, Chebyshev polynomials, and quasi-modular forms"
+    authors:
+      - "George E. Andrews"
+      - "Simon C. F. Rose"
+    id: "https://doi.org/10.1515/crelle.2011.179"
+    type: "paper"
+    location: "Journal für die reine und angewandte Mathematik 676 (2013), 97-103"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: >-
+      Prior work linking divisor-sum generating functions, Euler differential operators on
+      (q; q)_∞³, and quasimodular forms.
+
+related_formalizations:
+  - id: "https://github.com/Foundation-0/math0/blob/39ac8160b5edf68b66cc319f0f7193af578f5239/lean/Math0/Frontier/OEIS/A355360.lean"
+    relationship: "builds-on"
+    note: >-
+      Earlier Foundation-0/math0 formalisation of the r = 1 sibling conjectures for OEIS
+      A355360 via modulo-y³ quotient reduction. The present standalone repository abstracts the
+      all-r, all-k quasimodular hierarchy into a self-contained pure-Init Lean 4.36.0
+      development without external dependencies.
+  - id: "https://github.com/lflowers01/oeis-a355350/tree/64042aef0b0cac7c0cdbc43a98189c874b8135b5"
+    relationship: "independent"
+    note: >-
+      Independent Mathlib-based formalisation by Lucas Daniel Flowers establishing bivariate
+      ℤ⟦x, y⟧ existence/uniqueness for Hanna's all-r family, Jacobi's 1829 cube identity,
+      universal Columns 1-2, and r = 0 divisor-sum convolution formulas for Columns 3-5. The
+      two developments share no code and are complementary: lflowers01/oeis-a355350 formalises
+      the bivariate q-series and Jacobi cube bridge, whereas this repository proves the formal
+      graded quasimodular Master Formula across all k and all r ∈ ℚ, the general Lagrange-Burgers
+      threshold law, exact all-r Columns 1-8, and the sharp k = 13 Ramanujan Δ onset.
+
+status:
+  scope: >-
+    comparator.json audits all 12 declarations exported in Challenge.lean against Solution.lean
+    (pure Lean 4.36.0 Init, zero external dependencies, zero sorry in Solution and all internal
+    modules, zero native_decide, standard axioms propext, Classical.choice, and Quot.sound
+    only). Every theorem holds inside the formal graded Ramanujan differential algebra
+    QPoly = ℚ[[E₂, E₄, E₆]] or over arbitrary commutative ℚ-algebras (CommQAlgOps + IsCommQAlg).
+    What is NOT formalised here: the analytic/formal q-series evaluation homomorphism mapping
+    E_{2k} to Eisenstein q-series in ℚ⟦q⟧, Jacobi's 1829 cube identity linking the bilateral
+    sum ∑ (-1)^m q^(m(m+1)/2) to (q; q)_∞³, and bivariate power-series extraction of T_r(n, k)
+    from Hanna's defining equation. Instead, covariant_ladder_from_diff_alg proves the exact
+    differential factorisation J_m = c_m · J₀ from the abstract logarithmic-derivative hypothesis
+    8 θ J₀ = (E₂ - 1) J₀, cleanly isolating the algebraic hierarchy from the classical q-series
+    bridge.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  main_results:
+    - declaration: "FussCatalanQuasimodular.lagrangeFlow_exists_unique_and_group"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "FussCatalanQuasimodular.lagrangeFlow_spectral_gap_threshold"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "FussCatalanQuasimodular.qpoly_commQAlg_and_ramanujan_derivation"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "FussCatalanQuasimodular.covariant_ladder_from_diff_alg"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "FussCatalanQuasimodular.masterFormula_eq_lagrangeFlow"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "FussCatalanQuasimodular.masterFormula_weight_grading_and_critical_parity"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "FussCatalanQuasimodular.columns_1_to_5_all_r"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "FussCatalanQuasimodular.columns_6_to_8_all_r"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "FussCatalanQuasimodular.k6_burgers_cube_completion"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "FussCatalanQuasimodular.root_collapse_dichotomy_vs_fussCatalan"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "FussCatalanQuasimodular.k13_ramanujan_delta_decomp1"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "FussCatalanQuasimodular.k13_ramanujan_delta_decomp2"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+
+automation:
+  methods:
+    - method: "agent"
+      tool_setup: >-
+        AI-assisted mathematical derivation, Lean 4.36.0 pure-Init formalisation, and automated
+        kernel and axiom verification conducted under the direction of the human author.
+  notes: >-
+    Automated tools assisted with symbolic derivation, formal Lean 4 proof construction, and
+    pre-submission checks. Ahraz Arifuddin directed the research, verified the theorem
+    statements and scope boundaries, and assumes sole human authorship and maintenance
+    responsibility.
+
+fidelity:
+  divergences: >-
+    (1) Formal differential algebra scope vs. analytic q-series: Challenge.lean defines QPoly :=
+    (Nat × Nat × Nat) → Rat as the formal graded Ramanujan algebra ℚ[[E₂, E₄, E₆]] equipped with
+    the explicit derivation QPoly.theta, rather than q-series in ℚ⟦q⟧. Consequently, all
+    identities hold as exact polynomial identities in the algebraically independent generators
+    (E₂, E₄, E₆), which implies every q-series identity via the standard evaluation homomorphism,
+    while the q-series embedding and Jacobi's 1829 cube identity are not formalised in this
+    repository.
+    (2) Abstract covariant ladder hypothesis: covariant_ladder_from_diff_alg takes the
+    logarithmic-derivative relation 8 θ J₀ = (E₂ - 1) J₀ as an explicit hypothesis over an
+    arbitrary commutative ℚ-algebra with derivation θ, isolating the algebraic recurrence from
+    the classical Euler-product identity for (q; q)_∞³.
+    (3) Proof-free public interface vs. normalised internal kernel: to keep Challenge.lean
+    self-contained, proof-free, and strictly pure-Init (297 lines), public statements use Lean's
+    core Rat and QPoly := Mon → Rat, while internal modules in AllRFussCatalan/ compute over
+    normalised finite sparse representations (RatQ and QMod) and lift every result across an
+    explicit isomorphism qModToQPoly in AllRFussCatalan/Bridge.lean.
+    (4) Rational parameter r ∈ ℚ: the Master Formula, threshold law, and Columns 1-8 hold for
+    every rational r ∈ ℚ (generalising the integer parameter r ∈ ℤ of Hanna's bivariate family
+    via the formal binomial series rpowFPS r F = exp(r · log F)).
+
+review:
+  status: "self-assessed"
+  notes: >-
+    Verified locally on Lean v4.36.0 with zero external dependencies via lake build,
+    lake env leanchecker --fresh Solution, full #print axioms inspection on all 12 exported
+    theorems, and Palomar's source-requirements and formalization.yaml contract validators.
+    No independent external human peer review has taken place yet.
+
+alignment:
+  namespace: "FussCatalanQuasimodular"
+  statements:
+    - source: "Theorem 1a: Existence, uniqueness, and additive flow group law for Lagrange compositional flows F(u) = Φ(u · F(u)^r) over arbitrary commutative ℚ-algebras."
+      lean: "FussCatalanQuasimodular.lagrangeFlow_exists_unique_and_group"
+      module: "Solution"
+      status: "proved"
+    - source: "Theorem 1b: General spectral-gap Lagrange-Burgers threshold law separating zero-defect (k < g), linear perturbation (g ≤ k < 2g), and sharp quadratic Burgers onset (k = 2g) windows."
+      lean: "FussCatalanQuasimodular.lagrangeFlow_spectral_gap_threshold"
+      module: "Solution"
+      status: "proved"
+    - source: "Theorem 2a: Commutative ℚ-algebra structure on QPoly = ℚ[[E₂, E₄, E₆]] and Ramanujan's differential system for θ = q d/dq on (E₂, E₄, E₆)."
+      lean: "FussCatalanQuasimodular.qpoly_commQAlg_and_ramanujan_derivation"
+      module: "Solution"
+      status: "proved"
+    - source: "Theorem 2b: Abstract covariant differential ladder J_{m+1} = 8 θ J_m + J_m factoring universally as J_m = c_m · J₀ from 8 θ J₀ = (E₂ - 1) J₀."
+      lean: "FussCatalanQuasimodular.covariant_ladder_from_diff_alg"
+      module: "Solution"
+      status: "proved"
+    - source: "Theorem 2c: Existence and uniqueness of the quasimodular seed Φ and exact identification of the all-k, all-r Master Formula masterFormula r as its Lagrange flow for every r ∈ ℚ."
+      lean: "FussCatalanQuasimodular.masterFormula_eq_lagrangeFlow"
+      module: "Solution"
+      status: "proved"
+    - source: "Theorem 2d: Exact weight bound wt(F_{r,k}) ≤ 2⌊(k-1)/2⌋, explicit weight-2j slice formula, and critical-line parity dichotomy at r = -1/2 - 1/k."
+      lean: "FussCatalanQuasimodular.masterFormula_weight_grading_and_critical_parity"
+      module: "Solution"
+      status: "proved"
+    - source: "Theorem 3a: Exact symbolic all-r divisor-sum closed forms for Columns k = 1..5 in terms of 1, Σ₁, θΣ₁, and Σ₃."
+      lean: "FussCatalanQuasimodular.columns_1_to_5_all_r"
+      module: "Solution"
+      status: "proved"
+    - source: "Theorem 3b: Exact symbolic all-r divisor-sum closed forms for Columns k = 6..8 in terms of 1, Σ₁, θΣ₁, Σ₃, θ²Σ₁, θΣ₃, and Σ₅."
+      lean: "FussCatalanQuasimodular.columns_6_to_8_all_r"
+      module: "Solution"
+      status: "proved"
+    - source: "Theorem 3c: Ramanujan's quadratic closure for Σ₁² and exact cancellation completing the k = 6 linear defect plus 3 r Σ₁² into (1/6) β₆(r)³ Σ₁."
+      lean: "FussCatalanQuasimodular.k6_burgers_cube_completion"
+      module: "Solution"
+      status: "proved"
+    - source: "Theorem 3d: Root-collapse dichotomy contrasting the double/triple Σ₁-roots at k = 5, 6 against the k - 1 simple rational roots of fussCatalan r k."
+      lean: "FussCatalanQuasimodular.root_collapse_dichotomy_vs_fussCatalan"
+      module: "Solution"
+      status: "proved"
+    - source: "Theorem 4a: Sharp k = 13 Ramanujan Δ cusp-form onset in M̃₁₂ = ℚ E₁₂ ⊕ ℚ Δ ⊕ θ(M̃₁₀) with r-independent Δ-coefficient -109967/150450048000."
+      lean: "FussCatalanQuasimodular.k13_ramanujan_delta_decomp1"
+      module: "Solution"
+      status: "proved"
+    - source: "Theorem 4b: Sharp k = 13 Ramanujan Δ cusp-form onset in M̃₁₂ = ℚ E₁₂ ⊕ ℚ Δ ⊕ E₂ M̃₁₀ with r-independent Δ-coefficient +32539/40120012800."
+      lean: "FussCatalanQuasimodular.k13_ramanujan_delta_decomp2"
+      module: "Solution"
+      status: "proved"
+
+acknowledgements: >-
+  Lean 4 (v4.36.0); Paul D. Hanna (OEIS A355350 and OEIS A355360) and The On-Line Encyclopedia
+  of Integer Sequences; Srinivasa Ramanujan, Masanobu Kaneko, Don Zagier, George E. Andrews,
+  and Simon C. F. Rose; and Lucas Daniel Flowers for the independent Mathlib formalisation of
+  the bivariate OEIS A355350 family.

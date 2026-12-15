@@ -1,6 +1,6 @@
 name = "all_r_fuss_catalan_quasimodular"
 version = "0.1.0"
-defaultTargets = ["Challenge", "Solution"]
+defaultTargets = ["Challenge", "Solution", "AllRFussCatalan"]
 
 [leanOptions]
 autoImplicit = false

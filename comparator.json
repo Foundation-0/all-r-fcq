@@ -12,8 +12,13 @@
     "FussCatalanQuasimodular.columns_6_to_8_all_r",
     "FussCatalanQuasimodular.k6_burgers_cube_completion",
     "FussCatalanQuasimodular.root_collapse_dichotomy_vs_fussCatalan",
+    "FussCatalanQuasimodular.sigma1_coefficient_all_columns",
+    "FussCatalanQuasimodular.quasimodular_seed_spectral_gap",
+    "FussCatalanQuasimodular.fussCatalan_eq_zero_iff",
     "FussCatalanQuasimodular.k13_ramanujan_delta_decomp1",
-    "FussCatalanQuasimodular.k13_ramanujan_delta_decomp2"
+    "FussCatalanQuasimodular.k13_ramanujan_delta_decomp2",
+    "FussCatalanQuasimodular.weight12_decompositions_unique",
+    "FussCatalanQuasimodular.k13_delta_onset_sharp"
   ],
   "permitted_axioms": [
     "propext",

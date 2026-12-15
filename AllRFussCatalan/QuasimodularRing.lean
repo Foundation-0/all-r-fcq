@@ -1,9 +1,12 @@
 /-
+Copyright (c) 2026 Ahraz Arifuddin.
+Released under Apache 2.0 license.
+
 AllRFussCatalan/QuasimodularRing.lean — Ramanujan's Quasimodular Ring ℚ[E₂, E₄, E₆],
 Covariant Ladder, Universal All-k All-r Quasimodular Closure, β_k-Monomial Law,
 Gap-3 Bridge to Lagrange–Burgers, and Symbolic Polynomial Ring PolyQMod.
 
-Pure Lean 4 `Init` only (zero Mathlib, zero sorry, zero Quot.sound / Classical.choice).
+Pure Lean 4 `Init` only (zero Mathlib, zero `sorry`, zero Quot.sound / Classical.choice).
 -/
 module
 
@@ -3041,7 +3044,7 @@ theorem masterFormula_weight_bound (r : RatQ) (m : Nat) :
     (QMod.isWeightLe_of_isHomog (psiCoeff_isHomog (m + 1) j)
       (Nat.mul_le_mul_left 2 (Nat.le_of_lt_succ hj)))
 
-/-- **Corollary 2 (Universal `β_k`-Monomial Theorem — Structural Resolution of Mystery A):**
+/-- **Corollary 2 (Universal `β_k`-Monomial Theorem):**
     For EVERY `k = m + 1 ≥ 1`, EVERY weight slice `2j ≤ m` (`j ≤ m / 2`), and EVERY `r ∈ ℚ`,
     the homogeneous weight-`2j` projection of `F_{r, k}` is an EXACT scalar multiple of
     `β_k(r)^{k - 1 - 2j} · Ψ_{k, j}`! -/

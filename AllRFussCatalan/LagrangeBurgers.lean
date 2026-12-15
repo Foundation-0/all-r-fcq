@@ -1,3 +1,7 @@
+/-
+Copyright (c) 2026 Ahraz Arifuddin.
+Released under Apache 2.0 license.
+-/
 module
 
 public import AllRFussCatalan.FPS

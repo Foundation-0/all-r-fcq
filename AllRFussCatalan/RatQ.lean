@@ -1,4 +1,7 @@
 /-
+Copyright (c) 2026 Ahraz Arifuddin.
+Released under Apache 2.0 license.
+
   Exact normalized rationals `RatQ`, abstract commutative ℚ-algebras `CommQAlg`,
   and exact rational binomial / Fuss-Catalan combinatorics.
 

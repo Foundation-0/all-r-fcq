@@ -1,9 +1,9 @@
 /-
-Copyright (c) 2026 Foundation-0 / math0 contributors.
+Copyright (c) 2026 Ahraz Arifuddin.
 Released under Apache 2.0 license.
 
 Exact Symbolic All-`r` Columns `k = 1..8`, `k = 6` Burgers Cube Completion,
-Mystery A Structural Root Dichotomy, and Exact `k = 13` Ramanujan `Δ` Onset.
+Structural Root Dichotomy, and Exact `k = 13` Ramanujan `Δ` Onset.
 
 All theorems in this file are proved strictly in Pure-`Init` Lean 4.36.0
 under default kernel limits (zero `Mathlib`, zero `sorry`, zero `native_decide`,
@@ -1494,7 +1494,7 @@ theorem k6_burgers_cube_completion (r : RatQ) :
     rw [PolyQMod.eval_add, PolyQMod.eval_add, eval_betaTerm, eval_betaTerm, eval_betaTerm]
   rw [← hlhs, heval, hrhs]
 
-/-! ### 6. Mystery A: Exact Structural Resolution & Root Dichotomy -/
+/-! ### 6. Root collapse of the `Σ₁`-coefficient vs. simple Fuss–Catalan roots -/
 
 /-- At `k = 5`, the `Σ₁` coefficient `(1/2) β₅²` equals the exact perfect square `(10r + 7)² / 8`. -/
 theorem k5_sigma1_coeff_perfect_square (r : RatQ) :

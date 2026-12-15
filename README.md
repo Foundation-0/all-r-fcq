@@ -4,7 +4,7 @@ Paul D. Hanna's bilateral triangular-number equations (`OEIS A355350` at $r = 0$
 $$x y A_r(x, y)^r = \sum_{m \in \mathbb{Z}} (-1)^m x^{m(m+1)/2} A_r(x, y)^m.$$
 Viewed column by column in $y$, the $r$-dependence is not an ad hoc sequence of recurrences; it is a one-parameter Lagrange compositional flow $F_r(u) = \Phi(u \cdot F_r(u)^r)$ acting on a single quasimodular seed $\Phi$. That single structural fact forces an exact closed-form hierarchy across every column $k \ge 1$ and every rational parameter $r \in \mathbb{Q}$ simultaneously, explains why the divisor-sum defect enters cleanly at $k = 3$, why quadratic self-interaction first switches on at $k = 6$ and collapses back into a pure cube $\frac{1}{6}\beta_6(r)^3 \Sigma_1$ through Ramanujan's $\Sigma_1^2$ identity, and pins down the exact column where Ramanujan's discriminant cusp form $\Delta = (E_4^3 - E_6^2)/1728$ first appears: weight $12$ at $k = 13$, with an $r$-independent coefficient.
 
-This repository formalises that entire algebraic hierarchy strictly inside **pure Lean `4.36.0` (`Init` only, zero external dependencies)**. `Challenge.lean` states all seventeen target theorems in a single self-contained file using only Lean core types (`Nat`, `Int`, `Rat`, and functions); `Solution.lean` discharges every theorem with zero `sorry`, zero `native_decide`, and only the three standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+This repository formalises that entire algebraic hierarchy strictly inside **pure Lean `4.36.0` (`Init` only, zero external dependencies)**. `Challenge.lean` states all twelve target theorems in 297 lines using only Lean core types (`Nat`, `Int`, `Rat`, and functions); `Solution.lean` discharges every theorem with zero `sorry`, zero `native_decide`, and only the three standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). `Supplement.lean` proves five further theorems under the same conditions; they establish that the headline claims are sharp.
 
 An independent audit of the formalisation and of the mathematics, with every check that was run and every finding, is recorded in [`AUDIT.md`](AUDIT.md).
 
@@ -40,7 +40,7 @@ Instead, `covariant_ladder_from_diff_alg` isolates the single interface point cl
 
 ## Main Theorems
 
-All seventeen declarations live in namespace `FussCatalanQuasimodular`, are declared in `Challenge.lean`, proved in `Solution.lean`, and listed in `comparator.json`:
+All declarations live in namespace `FussCatalanQuasimodular`. The twelve unmarked ones are declared in `Challenge.lean`, proved in `Solution.lean`, and listed in `comparator.json`. The five marked † are the supplementary theorems of `Supplement.lean`: they are stated with the definitions of `Challenge.lean` only (checked mechanically) and proved with the same axioms, but are kept outside the comparator challenge so that `Challenge.lean` stays within a 300-line review surface.
 
 | # | Declaration | Statement |
 |---|---|---|
@@ -54,13 +54,13 @@ All seventeen declarations live in namespace `FussCatalanQuasimodular`, are decl
 | 3b | `columns_6_to_8_all_r` | Exact symbolic all-$r$ closed forms for $F_{r,6}, F_{r,7}, F_{r,8}$ in $(1, \Sigma_1, \theta\Sigma_1, \Sigma_3, \theta^2\Sigma_1, \theta\Sigma_3, \Sigma_5)$. |
 | 3c | `k6_burgers_cube_completion` | Ramanujan's quadratic closure $\Sigma_1^2 = \frac{1}{12}\Sigma_1 - \frac{1}{2}\theta\Sigma_1 + \frac{5}{12}\Sigma_3$ and exact cancellation completing the $k = 6$ linear defect plus $3r\Sigma_1^2$ into $\frac{1}{6}\beta_6(r)^3 \Sigma_1 - \frac{3}{2}\beta_6(r)\theta\Sigma_1 + \frac{4}{3}\beta_6(r)\Sigma_3$. |
 | 3d | `root_collapse_dichotomy_vs_fussCatalan` | Multiple $\Sigma_1$-roots at $k = 5, 6$ ($\frac{1}{8}(10r+7)^2$ and $\frac{4}{3}(3r+2)^3$) contrasted with the $k - 1$ rational roots $r = s/k - 1$ ($0 \le s < k - 1$) of the Fuss–Catalan polynomial. |
-| 3e | `sigma1_coefficient_all_columns` | The root collapse is universal: $\Psi_{k,1} = -\frac{k}{24}E_2$ for every $k$, so for every column $k \ge 3$ and every $r$ the $\Sigma_1$-coefficient (weight-2 slice) of $F_{r,k}$ is $\beta_k(r)^{k-3}/(k-3)!$, a single root of multiplicity $k - 3$ on the critical hyperbola. |
-| 3f | `quasimodular_seed_spectral_gap` | The seed has spectral gap exactly $g = 3$: $\Phi = (1-u)^{-1} + E$ with $E_0 = E_1 = E_2 = 0$ and $E_3 = \Sigma_1 \ne 0$, and the threshold law 1b at $k = 2g = 6$ reads $F_{r,6} = C_6(r) + [u^6]\big((1-u)^{-6r} E\big) + 3r\Sigma_1^2$. This is the link between Theorems 1b and 3c. |
-| 3g | `fussCatalan_eq_zero_iff` | For $k \ge 1$: $C_k(r) = 0$ **iff** $r = s/k - 1$ for some $0 \le s < k - 1$. The roots listed in 3d are all the roots; being $k - 1$ distinct roots of a polynomial of degree $k - 1$, they are simple. |
+| 3e† | `sigma1_coefficient_all_columns` | The root collapse is universal: $\Psi_{k,1} = -\frac{k}{24}E_2$ for every $k$, so for every column $k \ge 3$ and every $r$ the $\Sigma_1$-coefficient (weight-2 slice) of $F_{r,k}$ is $\beta_k(r)^{k-3}/(k-3)!$, a single root of multiplicity $k - 3$ on the critical hyperbola. |
+| 3f† | `quasimodular_seed_spectral_gap` | The seed has spectral gap exactly $g = 3$: $\Phi = (1-u)^{-1} + E$ with $E_0 = E_1 = E_2 = 0$ and $E_3 = \Sigma_1 \ne 0$, and the threshold law 1b at $k = 2g = 6$ reads $F_{r,6} = C_6(r) + [u^6]\big((1-u)^{-6r} E\big) + 3r\Sigma_1^2$. This is the link between Theorems 1b and 3c. |
+| 3g† | `fussCatalan_eq_zero_iff` | For $k \ge 1$: $C_k(r) = 0$ **iff** $r = s/k - 1$ for some $0 \le s < k - 1$. The roots listed in 3d are all the roots; being $k - 1$ distinct roots of a polynomial of degree $k - 1$, they are simple. |
 | 4a | `k13_ramanujan_delta_decomp1` | $k = 13$ Ramanujan $\Delta$ onset in $\widetilde{M}_{12} = \mathbb{Q}E_{12} \oplus \mathbb{Q}\Delta \oplus \theta(\widetilde{M}_{10})$: for all $r \in \mathbb{Q}$, the weight-12 slice of $F_{r,13}$ decomposes with $\Delta$-coefficient $-109967 / 150450048000$. |
 | 4b | `k13_ramanujan_delta_decomp2` | $k = 13$ Ramanujan $\Delta$ onset in $\widetilde{M}_{12} = \mathbb{Q}E_{12} \oplus \mathbb{Q}\Delta \oplus E_2 \widetilde{M}_{10}$: for all $r \in \mathbb{Q}$, the $\Delta$-coefficient is $+32539 / 40120012800$. |
-| 4c | `weight12_decompositions_unique` | Both sums in 4a/4b are direct: the $E_{12}$-coefficient, the $\Delta$-coefficient and the weight-10 part of an element are uniquely determined. This is what makes "the $\Delta$-coefficient" well defined. |
-| 4d | `k13_delta_onset_sharp` | Sharpness: columns $k \le 12$ have weight $\le 10$ (no room for $\Delta$); the weight-12 slice of column 13 is $\frac{1}{13}\Psi_{13,6}$, the same element for every $r$; and *every* decomposition of it has exactly the coefficients of 4a/4b. |
+| 4c† | `weight12_decompositions_unique` | Both sums in 4a/4b are direct: the $E_{12}$-coefficient, the $\Delta$-coefficient and the weight-10 part of an element are uniquely determined. This is what makes "the $\Delta$-coefficient" well defined. |
+| 4d† | `k13_delta_onset_sharp` | Sharpness: columns $k \le 12$ have weight $\le 10$ (no room for $\Delta$); the weight-12 slice of column 13 is $\frac{1}{13}\Psi_{13,6}$, the same element for every $r$; and *every* decomposition of it has exactly the coefficients of 4a/4b. |
 
 Two remarks on Theorem 4. First, the $r$-independence is structural: the top-weight slice of every odd column $k = 2m+1$ carries the factor $\beta_k(r)^0 = 1$ (Theorem 2d), so it equals $\frac{1}{k}\Psi_{k,m}$ for all $r$. Second, the $\Delta$-coefficient depends on which complement of $\mathbb{Q}E_{12} \oplus \mathbb{Q}\Delta$ in $\widetilde{M}_{12}$ is used, which is why two values appear; $\theta(\widetilde{M}_{10})$ is the complement of the Kaneko–Zagier derivative decomposition, $E_2\widetilde{M}_{10}$ that of the depth filtration. Both coefficients are non-zero. On $q$-series, 4a reads: the weight-12 part of $F_{r,13}$ is $\frac{231}{54525952}E_{12}(q) - \frac{109967}{150450048000}\sum_{n\ge1}\tau(n)q^n + q\frac{d}{dq}(\text{weight-10 quasimodular form})$.
 
@@ -68,7 +68,7 @@ Two remarks on Theorem 4. First, the $r$-independence is structural: the top-wei
 
 To keep the public interface (`Challenge.lean` and `AllRFussCatalan/Defs.lean`) completely proof-free and concise while still allowing exact symbolic kernel computation up through weight $12$ and column $k = 13$:
 
-- `Challenge.lean` — standalone pure-`Init` specification (no imports; `sorry` only on the seventeen target theorems).
+- `Challenge.lean` — standalone pure-`Init` specification (297 lines, no imports; `sorry` only on the twelve target theorems).
 - `AllRFussCatalan/Defs.lean` — token-for-token copy of the public definitions (zero `sorry`), imported by `Solution.lean`.
 - `AllRFussCatalan/RatQ.lean` — constructive normalised rational arithmetic over `Init` with decidable equality.
 - `AllRFussCatalan/FPS.lean` — formal power series, composition, $\log/\exp$, rational powers, and binomial identities over arbitrary commutative $\mathbb{Q}$-algebras.
@@ -76,8 +76,9 @@ To keep the public interface (`Challenge.lean` and `AllRFussCatalan/Defs.lean`) 
 - `AllRFussCatalan/QuasimodularRing.lean` — sparse normalised `QMod` representation of $\mathbb{Q}[E_2, E_4, E_6]$, covariant ladder, universal Master Formula, and critical-line parity theorems.
 - `AllRFussCatalan/ColumnsK1ToK8.lean` — exact symbolic all-$r$ columns $k = 1\dots 8$, $k = 6$ Burgers cube completion, root-collapse dichotomy, and the $k = 13$ Ramanujan $\Delta$ onset certificates.
 - `AllRFussCatalan/Bridge.lean` — the injective $\mathbb{Q}$-algebra homomorphism `qModToQPoly` (an embedding of the polynomial ring into `QPoly`, compatible with $\theta$) lifting every `RatQ`/`QMod` theorem onto the proof-free `Rat`/`QPoly` public API.
-- `AllRFussCatalan/Sharpness.lean` — Theorems 3e, 3f, 3g, 4c, 4d, proved on the public API (the linear algebra over `Rat` is discharged by core `grind`).
-- `Solution.lean` — exports all seventeen proved theorems matching `Challenge.lean`.
+- `AllRFussCatalan/Sharpness.lean` — proofs of Theorems 3e, 3f, 3g, 4c, 4d on the public API (the linear algebra over `Rat` is discharged by core `grind`).
+- `Solution.lean` — exports all twelve proved theorems matching `Challenge.lean`.
+- `Supplement.lean` — exports the five supplementary theorems; like `Solution.lean` it publicly imports only `AllRFussCatalan/Defs.lean`, so its statements cannot mention anything from the proof modules.
 
 The five computational modules (`RatQ` through `ColumnsK1ToK8`, about two thousand declarations) are fully constructive: they use no axiom other than `propext`. `Classical.choice` and `Quot.sound` enter the exported theorems only through Lean's core `Rat` on the public side. This is checked mechanically (below).
 
@@ -89,16 +90,16 @@ Requires Lean `v4.36.0` (installed via `elan`, pinned in `lean-toolchain`; zero 
 scripts/check.sh
 ```
 
-runs, in about two minutes from a clean checkout (plus the one-time toolchain download):
+runs, in about three minutes from a clean checkout (plus the one-time toolchain download):
 
-1. `lake build` of `Challenge`, `Solution` and every proof module;
+1. `lake build` of `Challenge`, `Solution`, `Supplement` and every proof module;
 2. a source scan for `sorry`, `native_decide`, `axiom`, `opaque`, `unsafe`, `set_option`;
-3. a textual check that the definitions of `Challenge.lean` and `AllRFussCatalan/Defs.lean` coincide and that the theorem lists of `Challenge.lean`, `Solution.lean` and `comparator.json` agree;
-4. `scripts/CheckStatements.lean`: every statement, and every definition it depends on, is the *same elaborated term* in `Challenge` and in `Solution`; each proof uses only the three permitted axioms; the computational modules use only `propext`;
-5. `lake env leanchecker --fresh Solution`, an independent kernel replay of the solution and all its imports;
+3. a textual check that `Challenge.lean` stays within 300 lines, that its definitions coincide with `AllRFussCatalan/Defs.lean`, and that the theorem lists of `Challenge.lean`, `Solution.lean`, `comparator.json` and `formalization.yaml` agree;
+4. `scripts/CheckStatements.lean`: every challenge statement, and every definition it depends on, is the *same elaborated term* in `Challenge` and in `Solution`; every supplementary statement refers only to definitions of `Challenge`; each proof uses only the three permitted axioms; the computational modules use only `propext`;
+5. `lake env leanchecker --fresh` on `Solution` and on `Supplement`, an independent kernel replay of both and all their imports;
 6. `python3 verification/verify.py`, the exact-arithmetic cross-check described above.
 
-`scripts/check.sh --quick` skips step 5. The same script runs on every push and pull request via `.github/workflows/ci.yml`; Palomar's preflight runs via `.github/workflows/palomar-preflight.yml`.
+`scripts/check.sh --quick` skips step 5. The same script runs on every push and pull request via `.github/workflows/ci.yml`. Palomar's preflight (`.github/workflows/palomar-preflight.yml`) additionally runs `leanprover/comparator` on the twelve challenge theorems and replays the build in two external kernels.
 
 ## Licence
 

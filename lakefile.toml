@@ -1,6 +1,6 @@
 name = "all_r_fuss_catalan_quasimodular"
 version = "0.1.0"
-defaultTargets = ["Challenge", "Solution", "AllRFussCatalan"]
+defaultTargets = ["Challenge", "Solution", "Supplement", "AllRFussCatalan"]
 
 [leanOptions]
 autoImplicit = false
@@ -11,6 +11,9 @@ name = "Challenge"
 
 [[lean_lib]]
 name = "Solution"
+
+[[lean_lib]]
+name = "Supplement"
 
 [[lean_lib]]
 name = "AllRFussCatalan"

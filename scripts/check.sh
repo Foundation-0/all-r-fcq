@@ -2,7 +2,7 @@
 # Re-run every machine check of this repository.  Needs: elan (the toolchain is pinned by
 # `lean-toolchain`) and python3.  No network access beyond the toolchain download, no Mathlib.
 #
-#   scripts/check.sh            all checks (about two minutes from a clean checkout)
+#   scripts/check.sh            all checks (about three minutes from a clean checkout)
 #   scripts/check.sh --quick    skip the from-scratch kernel replay
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -13,11 +13,11 @@ quick=0
 step() { printf '\n=== %s\n' "$*"; }
 fail() { printf 'FAILED: %s\n' "$*" >&2; exit 1; }
 
-step "1/6  lake build (Challenge, Solution, all proof modules)"
+step "1/6  lake build (Challenge, Solution, Supplement, all proof modules)"
 lake build
 
 step "2/6  source hygiene"
-proofs=(Solution.lean AllRFussCatalan.lean AllRFussCatalan/*.lean)
+proofs=(Solution.lean Supplement.lean AllRFussCatalan.lean AllRFussCatalan/*.lean)
 # Escape hatches must not occur in proof sources (mentions inside `backticks` are prose).
 if grep -nE '(^|[^`A-Za-z_.])(sorry|native_decide|implemented_by|extern|ofReduceBool)([^`A-Za-z_]|$)' \
      "${proofs[@]}"; then
@@ -43,7 +43,12 @@ done
 echo "no sorry, native_decide, axiom, opaque, unsafe or set_option in ${#proofs[@]} proof files;" \
      "every Lean file is a module"
 
-step "3/6  Challenge.lean definitions = AllRFussCatalan/Defs.lean; theorem lists agree everywhere"
+step "3/6  Challenge.lean: review surface, definitions = AllRFussCatalan/Defs.lean, theorem lists"
+# The submission pipeline prefers a challenge file of at most 300 lines and 32 KiB.
+lines=$(wc -l < Challenge.lean | tr -d ' ')
+bytes=$(wc -c < Challenge.lean | tr -d ' ')
+[ "$lines" -le 300 ] || fail "Challenge.lean has $lines lines; the preferred review surface is 300"
+[ "$bytes" -le 32768 ] || fail "Challenge.lean has $bytes bytes; the preferred review surface is 32 KiB"
 n=$(grep -n '^end FussCatalanQuasimodular$' AllRFussCatalan/Defs.lean | head -1 | cut -d: -f1)
 [ -n "$n" ] || fail "cannot locate the end of the definitions in Defs.lean"
 n=$((n - 1))
@@ -61,19 +66,24 @@ cfg=$(grep -oE '"FussCatalanQuasimodular\.[A-Za-z0-9_'"'"']+"' comparator.json |
   || fail "every Challenge theorem must end in ':= by sorry'"
 meta() { grep -oE "^ *(- )?$1: \"FussCatalanQuasimodular\.[A-Za-z0-9_']+\"" formalization.yaml \
            | sed -E 's/.*FussCatalanQuasimodular\.([^"]+)"/\1/'; }
+sup=$(names Supplement.lean)
+[ -n "$sup" ] || fail "no theorem found in Supplement.lean"
 [ "$(meta declaration)" = "$cfg" ] || fail "formalization.yaml main_results and comparator.json differ"
-[ "$(meta lean)" = "$cfg" ] || fail "formalization.yaml alignment.statements and comparator.json differ"
-echo "$n shared definition lines identical; $(echo "$cfg" | wc -l | tr -d ' ') theorems listed consistently" \
-     "in Challenge.lean, Solution.lean, comparator.json and formalization.yaml"
+[ "$(meta lean | sort)" = "$(printf '%s\n%s\n' "$cfg" "$sup" | sort)" ] \
+  || fail "formalization.yaml alignment.statements must list the challenge and supplementary theorems"
+echo "Challenge.lean: $lines lines, $bytes bytes; $n definition lines identical to Defs.lean;" \
+     "$(echo "$cfg" | wc -l | tr -d ' ') challenge and $(echo "$sup" | wc -l | tr -d ' ') supplementary" \
+     "theorems listed consistently"
 
-step "4/6  statements identical in Challenge and Solution; axiom audit"
-lake env lean --run scripts/CheckStatements.lean comparator.json
+step "4/6  statements identical in Challenge and Solution; supplementary statements; axiom audit"
+lake env lean --run scripts/CheckStatements.lean comparator.json Supplement
 
 if [ "$quick" = 1 ]; then
   step "5/6  kernel replay skipped (--quick)"
 else
-  step "5/6  independent kernel replay of Solution and everything it imports (leanchecker --fresh)"
+  step "5/6  independent kernel replay of Solution, Supplement and all their imports (leanchecker --fresh)"
   lake env leanchecker --fresh Solution
+  lake env leanchecker --fresh Supplement
   echo "replayed"
 fi
 

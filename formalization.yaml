@@ -144,10 +144,13 @@ related_formalizations:
 
 status:
   scope: >-
-    comparator.json audits all 17 declarations exported in Challenge.lean against Solution.lean
+    comparator.json audits all 12 declarations exported in Challenge.lean against Solution.lean
     (pure Lean 4.36.0 Init, zero external dependencies, zero sorry in Solution and all internal
     modules, zero native_decide, standard axioms propext, Classical.choice, and Quot.sound
-    only). Every theorem holds inside the formal graded Ramanujan differential algebra
+    only). Five supplementary theorems (3e, 3f, 3g, 4c, 4d) are proved in Supplement.lean under
+    the same conditions; they are kept outside the comparator challenge so that Challenge.lean
+    stays within the preferred 300-line review surface, and scripts/CheckStatements.lean checks
+    that their statements use only the definitions of Challenge.lean. Every theorem holds inside the formal graded Ramanujan differential algebra
     QPoly = ℚ[[E₂, E₄, E₆]] or over arbitrary commutative ℚ-algebras (CommQAlgOps + IsCommQAlg);
     every element occurring in a statement has bounded weight, so each theorem is an identity
     in the polynomial ring ℚ[E₂, E₄, E₆].
@@ -247,30 +250,6 @@ status:
         - "Classical.choice"
         - "Quot.sound"
       comparator_config: "comparator.json"
-    - declaration: "FussCatalanQuasimodular.sigma1_coefficient_all_columns"
-      file: "Solution.lean"
-      sorry_count: 0
-      axioms:
-        - "propext"
-        - "Classical.choice"
-        - "Quot.sound"
-      comparator_config: "comparator.json"
-    - declaration: "FussCatalanQuasimodular.quasimodular_seed_spectral_gap"
-      file: "Solution.lean"
-      sorry_count: 0
-      axioms:
-        - "propext"
-        - "Classical.choice"
-        - "Quot.sound"
-      comparator_config: "comparator.json"
-    - declaration: "FussCatalanQuasimodular.fussCatalan_eq_zero_iff"
-      file: "Solution.lean"
-      sorry_count: 0
-      axioms:
-        - "propext"
-        - "Classical.choice"
-        - "Quot.sound"
-      comparator_config: "comparator.json"
     - declaration: "FussCatalanQuasimodular.k13_ramanujan_delta_decomp1"
       file: "Solution.lean"
       sorry_count: 0
@@ -280,22 +259,6 @@ status:
         - "Quot.sound"
       comparator_config: "comparator.json"
     - declaration: "FussCatalanQuasimodular.k13_ramanujan_delta_decomp2"
-      file: "Solution.lean"
-      sorry_count: 0
-      axioms:
-        - "propext"
-        - "Classical.choice"
-        - "Quot.sound"
-      comparator_config: "comparator.json"
-    - declaration: "FussCatalanQuasimodular.weight12_decompositions_unique"
-      file: "Solution.lean"
-      sorry_count: 0
-      axioms:
-        - "propext"
-        - "Classical.choice"
-        - "Quot.sound"
-      comparator_config: "comparator.json"
-    - declaration: "FussCatalanQuasimodular.k13_delta_onset_sharp"
       file: "Solution.lean"
       sorry_count: 0
       axioms:
@@ -314,9 +277,10 @@ automation:
     Automated tools assisted with symbolic derivation, formal Lean 4 proof construction, and
     pre-submission checks. Ahraz Arifuddin directed the research, verified the theorem
     statements and scope boundaries, and assumes sole human authorship and maintenance
-    responsibility. A subsequent automated pre-publication audit (AUDIT.md) added Theorems
-    3e, 3f, 3g, 4c and 4d, the statement-equivalence and axiom checker, the continuous
-    integration workflow, and the independent exact-arithmetic verification suite.
+    responsibility. A subsequent automated pre-publication audit (AUDIT.md) added the
+    supplementary Theorems 3e, 3f, 3g, 4c and 4d, the statement-equivalence and axiom checker,
+    the continuous integration workflow, and the independent exact-arithmetic verification
+    suite.
 
 fidelity:
   divergences: >-
@@ -334,12 +298,12 @@ fidelity:
     arbitrary commutative ℚ-algebra with derivation θ, isolating the algebraic recurrence from
     the classical Euler-product identity for (q; q)_∞³.
     (3) Proof-free public interface vs. normalised internal kernel: to keep Challenge.lean
-    self-contained, proof-free, and strictly pure-Init, public statements use Lean's
+    self-contained, proof-free, and strictly pure-Init (297 lines), public statements use Lean's
     core Rat and QPoly := Mon → Rat, while internal modules in AllRFussCatalan/ compute over
     normalised finite sparse representations (RatQ and QMod) and lift every result across the
     explicit injective ℚ-algebra homomorphism qModToQPoly (compatible with θ) in
-    AllRFussCatalan/Bridge.lean. Theorems 3e, 3f, 3g, 4c and 4d are proved directly on the
-    public API in AllRFussCatalan/Sharpness.lean.
+    AllRFussCatalan/Bridge.lean. The supplementary Theorems 3e, 3f, 3g, 4c and 4d are proved
+    directly on the public API in AllRFussCatalan/Sharpness.lean and exported by Supplement.lean.
     (4) Rational parameter r ∈ ℚ: the Master Formula, threshold law, and Columns 1-8 hold for
     every rational r ∈ ℚ (generalising the integer parameter r ∈ ℤ of Hanna's bivariate family
     via the formal binomial series rpowFPS r F = exp(r · log F)).
@@ -352,10 +316,11 @@ review:
   status: "self-assessed"
   notes: >-
     Verified on Lean v4.36.0 with zero external dependencies via scripts/check.sh: lake build,
-    lake env leanchecker --fresh Solution, exact statement equivalence between Challenge and
-    Solution, axiom inspection of all 17 exported theorems, and the exact-arithmetic
-    verification suite; also Palomar's source-requirements and formalization.yaml contract
-    validators. An automated (AI-assisted) audit of the formalisation and of the mathematics
+    lake env leanchecker --fresh on Solution and Supplement, exact statement equivalence
+    between Challenge and Solution, axiom inspection of the 12 challenge theorems and the 5
+    supplementary theorems, and the exact-arithmetic verification suite; also Palomar's
+    preflight pipeline (source requirements, formalization.yaml contract, comparator, and two
+    external kernels). An automated (AI-assisted) audit of the formalisation and of the mathematics
     is recorded in AUDIT.md together with its open items. No independent external human peer
     review has taken place yet.
 
@@ -404,15 +369,15 @@ alignment:
       status: "proved"
     - source: "Theorem 3e: Universal Σ₁-coefficient law: Ψ_{k,1} = -(k/24) E₂ for every k, and the weight-2 slice of F_{r,k} is β_k(r)^(k-3)/(k-3)! times that of Σ₁ for every column k ≥ 3 and every r ∈ ℚ."
       lean: "FussCatalanQuasimodular.sigma1_coefficient_all_columns"
-      module: "Solution"
+      module: "Supplement"
       status: "proved"
     - source: "Theorem 3f: The quasimodular seed is Φ = (1 - u)⁻¹ + E with E₀ = E₁ = E₂ = 0 and E₃ = Σ₁ ≠ 0 (spectral gap exactly 3), and F_{r,6} = C₆(r) + [u⁶]((1 - u)^(-6r) E) + 3 r Σ₁²."
       lean: "FussCatalanQuasimodular.quasimodular_seed_spectral_gap"
-      module: "Solution"
+      module: "Supplement"
       status: "proved"
     - source: "Theorem 3g: For k ≥ 1, fussCatalan r k = 0 if and only if r = s/k - 1 for some 0 ≤ s < k - 1."
       lean: "FussCatalanQuasimodular.fussCatalan_eq_zero_iff"
-      module: "Solution"
+      module: "Supplement"
       status: "proved"
     - source: "Theorem 4a: Sharp k = 13 Ramanujan Δ cusp-form onset in M̃₁₂ = ℚ E₁₂ ⊕ ℚ Δ ⊕ θ(M̃₁₀) with r-independent Δ-coefficient -109967/150450048000."
       lean: "FussCatalanQuasimodular.k13_ramanujan_delta_decomp1"
@@ -424,11 +389,11 @@ alignment:
       status: "proved"
     - source: "Theorem 4c: Both weight-12 decompositions ℚ E₁₂ ⊕ ℚ Δ ⊕ θ(M̃₁₀) and ℚ E₁₂ ⊕ ℚ Δ ⊕ E₂ M̃₁₀ are direct: the E₁₂-coefficient, the Δ-coefficient and the weight-10 part are uniquely determined."
       lean: "FussCatalanQuasimodular.weight12_decompositions_unique"
-      module: "Solution"
+      module: "Supplement"
       status: "proved"
     - source: "Theorem 4d: Columns k ≤ 12 have weight ≤ 10; the weight-12 slice of column 13 is (1/13) Ψ_{13,6} for every r; and every decomposition of it in either form has exactly the coefficients of Theorems 4a and 4b."
       lean: "FussCatalanQuasimodular.k13_delta_onset_sharp"
-      module: "Solution"
+      module: "Supplement"
       status: "proved"
 
 acknowledgements: >-

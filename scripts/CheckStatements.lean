@@ -9,9 +9,9 @@ import Lean
 /-!
 # Statement-equivalence and axiom audit
 
-`lake env lean --run scripts/CheckStatements.lean comparator.json` loads the two modules named in
-`comparator.json` (`challenge_module`, `solution_module`) into separate environments and checks,
-for every name in `theorem_names`:
+`lake env lean --run scripts/CheckStatements.lean comparator.json [SupplementModule]` loads the two
+modules named in `comparator.json` (`challenge_module`, `solution_module`) into separate
+environments and checks, for every name in `theorem_names`:
 
 * the name is a theorem in both modules;
 * its statement is the same term in both (`Expr` equality up to bound-variable names);
@@ -21,7 +21,13 @@ for every name in `theorem_names`:
 * the solution-side proof depends only on `permitted_axioms`; the challenge side may
   additionally use `sorryAx`.
 
-It then audits the claim made in the headers of the computational modules (`constructiveCore`
+If a supplement module is given, every theorem declared in it is audited as well. Such theorems
+are not part of the comparator challenge, so the check is: the elaborated statement refers to
+no project-local constant other than definitions of the challenge module, each identical to its
+challenge-side counterpart (so the statement can be read with the challenge file alone), and
+the proof depends only on `permitted_axioms`.
+
+It finally audits the claim made in the headers of the computational modules (`constructiveCore`
 below): every declaration there is free of `Classical.choice` and `Quot.sound`, i.e. uses no
 axiom other than `propext`.  (The three standard axioms enter the exported theorems only
 through Lean's core `Rat` on the public `Defs`/`Bridge` side.)
@@ -118,8 +124,12 @@ def axiomsOf (env : Environment) (n : Name) : List String :=
     |>.mergeSort (· < ·)
 
 public def main (args : List String) : IO UInt32 := do
-  let [cfgPath] := args
-    | IO.eprintln "usage: lake env lean --run scripts/CheckStatements.lean <comparator.json>"; return 2
+  let (cfgPath, supMod?) ← match args with
+    | [c] => pure (c, none)
+    | [c, m] => pure (c, some m)
+    | _ =>
+      IO.eprintln "usage: lake env lean --run scripts/CheckStatements.lean <comparator.json> [SupplementModule]"
+      return 2
   let cfg ← IO.ofExcept (Json.parse (← IO.FS.readFile cfgPath))
   let names ← IO.ofExcept (cfg.getObjValAs? (Array String) "theorem_names")
   let permitted ← IO.ofExcept (cfg.getObjValAs? (Array String) "permitted_axioms")
@@ -163,6 +173,40 @@ public def main (args : List String) : IO UInt32 := do
       bad := bad + 1
       IO.println s!"FAIL  {n}"
       for e in errs do IO.println s!"        {e}"
+  -- supplementary theorems: stated purely in the vocabulary of the challenge module
+  let mut supCount := 0
+  if let some supMod := supMod? then
+    let envX ← load supMod
+    let supName := supMod.toName
+    let mut sup : Array Name := #[]
+    for (n, ci) in envX.constants.toList do
+      let some idx := envX.getModuleIdxFor? n | continue
+      if envX.header.moduleNames[idx.toNat]! == supName && (ci matches .thmInfo _) && !n.isInternal then
+        sup := sup.push n
+    for n in sup.qsort (fun a b => a.toString < b.toString) do
+      let some ci := envX.find? n | continue
+      supCount := supCount + 1
+      let mut errs : Array String := #[]
+      if names.contains n.toString then errs := errs.push "also listed in the comparator configuration"
+      let deps := reach envX ci.type {}
+      for x in deps do
+        match envC.find? x, envX.find? x with
+        | some a, some b =>
+          if let some what := mismatch a b then
+            errs := errs.push s!"{x}: {what} differs from {chalMod}"
+        | _, _ => errs := errs.push s!"{x} is not a definition of {chalMod}"
+      let ax := axiomsOf envX n
+      for a in ax do
+        unless permitted.contains a do errs := errs.push s!"forbidden axiom {a}"
+      if errs.isEmpty then
+        IO.println s!"ok    {n}  (supplementary; {deps.size} {chalMod} definitions; axioms {ax})"
+      else
+        bad := bad + 1
+        IO.println s!"FAIL  {n}  (supplementary)"
+        for e in errs do IO.println s!"        {e}"
+    if supCount == 0 then
+      IO.println s!"FAIL  no theorem found in supplement module {supMod}"
+      bad := bad + 1
   -- constructive-core audit
   let mut memo : Std.HashMap Name Bool := {}
   let mut total := 0
@@ -187,6 +231,9 @@ public def main (args : List String) : IO UInt32 := do
   if bad == 0 then
     IO.println s!"{names.size} statements identical in {chalMod} and {solMod}; \
       {seen.size} supporting declarations identical; axioms within {permitted}."
+    if supCount > 0 then
+      IO.println s!"{supCount} supplementary statements use only {chalMod} definitions; \
+        axioms within {permitted}."
     return 0
   else
     IO.println s!"{bad} check(s) failed."

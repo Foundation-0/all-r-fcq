@@ -12,7 +12,7 @@ public import AllRFussCatalan.Bridge
 # Sharpness results: seed spectral gap, `Σ₁`-coefficient law, Fuss–Catalan roots, `Δ` onset
 
 Supplementary results proved directly on the public `Rat` / `QPoly` API on top of
-`AllRFussCatalan.Bridge`:
+`AllRFussCatalan.Bridge`, and exported under their public names by `Supplement.lean`:
 
 * `weight12_decompositions_unique_proof` — both weight-12 decompositions
   `ℚ E₁₂ ⊕ ℚ Δ ⊕ θ(M̃₁₀)` and `ℚ E₁₂ ⊕ ℚ Δ ⊕ E₂ · M̃₁₀` are *direct*: the `E₁₂`-coefficient, the

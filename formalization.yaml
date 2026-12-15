@@ -20,14 +20,20 @@ project:
     wt(F_{r,k}) ≤ 2⌊(k-1)/2⌋, and a critical-line parity dichotomy at r = -1/2 - 1/k where all
     even columns vanish identically and all odd columns collapse to pure top weight k - 1;
     (3) exact symbolic all-r divisor-sum closed forms for Columns k = 1..8, exact k = 6 Burgers
-    cube completion via Ramanujan's quadratic closure for Σ₁², and the root-collapse dichotomy
-    contrasting the multiple Σ₁-roots at k = 5, 6 with the k - 1 simple rational roots of the
-    Fuss-Catalan numbers; and (4) the sharp k = 13 Ramanujan Δ cusp-form onset in weight 12,
-    proved across all r ∈ ℚ in both canonical decompositions of M̃₁₂ with r-independent
-    Δ-coefficients -109967/150450048000 (modulo θ(M̃₁₀)) and +32539/40120012800 (modulo
-    E₂ M̃₁₀). All proofs operate in the formal differential algebra ℚ[[E₂, E₄, E₆]]; the
-    analytic q-series embedding and Jacobi's 1829 cube identity are outside the scope of this
-    formalisation.
+    cube completion via Ramanujan's quadratic closure for Σ₁², the spectral gap g = 3 of the
+    quasimodular seed (E₃ = Σ₁) that links it to the threshold law, the universal
+    Σ₁-coefficient β_k(r)^(k-3)/(k-3)! of every column k ≥ 3, and the root-collapse dichotomy
+    contrasting that single root of multiplicity k - 3 with the k - 1 simple rational roots
+    r = s/k - 1 of the Fuss-Catalan numbers (shown to be all the roots); and (4) the sharp
+    k = 13 Ramanujan Δ cusp-form onset in weight 12: columns k ≤ 12 have weight ≤ 10, the
+    weight-12 slice of column 13 is the r-independent element (1/13) Ψ_{13,6}, both
+    decompositions M̃₁₂ = ℚ E₁₂ ⊕ ℚ Δ ⊕ θ(M̃₁₀) and M̃₁₂ = ℚ E₁₂ ⊕ ℚ Δ ⊕ E₂ M̃₁₀ are proved
+    direct, and the Δ-coefficients are forced to be -109967/150450048000 and
+    +32539/40120012800 respectively. All proofs operate in the formal differential algebra
+    ℚ[[E₂, E₄, E₆]]; the q-series evaluation, Jacobi's 1829 cube identity, and hence the
+    identification A_r(x, y) = ∑_k F_{r,k}(x) (x y / (x; x)_∞³)^k with Hanna's series are
+    outside the scope of this formalisation (the README states the identification precisely and
+    verification/ checks it in exact arithmetic).
   authors:
     - "Ahraz Arifuddin"
   responsible_maintainers:
@@ -58,7 +64,8 @@ sources:
       spectral-gap threshold law, the universal all-r all-k quasimodular Master Formula F_{r,k},
       the critical-line parity dichotomy at r = -1/2 - 1/k, exact all-r closed forms for Columns
       k = 1..8, the k = 6 Burgers cube completion, and the sharp k = 13 Ramanujan Δ cusp-form
-      onset in weight 12.
+      onset in weight 12. Whether these results are new as mathematics has not been established
+      by a literature review; see AUDIT.md.
   - title: "Sequence A355350 in The On-Line Encyclopedia of Integer Sequences"
     authors:
       - "Paul D. Hanna"
@@ -137,18 +144,22 @@ related_formalizations:
 
 status:
   scope: >-
-    comparator.json audits all 12 declarations exported in Challenge.lean against Solution.lean
+    comparator.json audits all 17 declarations exported in Challenge.lean against Solution.lean
     (pure Lean 4.36.0 Init, zero external dependencies, zero sorry in Solution and all internal
     modules, zero native_decide, standard axioms propext, Classical.choice, and Quot.sound
     only). Every theorem holds inside the formal graded Ramanujan differential algebra
-    QPoly = ℚ[[E₂, E₄, E₆]] or over arbitrary commutative ℚ-algebras (CommQAlgOps + IsCommQAlg).
+    QPoly = ℚ[[E₂, E₄, E₆]] or over arbitrary commutative ℚ-algebras (CommQAlgOps + IsCommQAlg);
+    every element occurring in a statement has bounded weight, so each theorem is an identity
+    in the polynomial ring ℚ[E₂, E₄, E₆].
     What is NOT formalised here: the analytic/formal q-series evaluation homomorphism mapping
     E_{2k} to Eisenstein q-series in ℚ⟦q⟧, Jacobi's 1829 cube identity linking the bilateral
     sum ∑ (-1)^m q^(m(m+1)/2) to (q; q)_∞³, and bivariate power-series extraction of T_r(n, k)
     from Hanna's defining equation. Instead, covariant_ladder_from_diff_alg proves the exact
     differential factorisation J_m = c_m · J₀ from the abstract logarithmic-derivative hypothesis
     8 θ J₀ = (E₂ - 1) J₀, cleanly isolating the algebraic hierarchy from the classical q-series
-    bridge.
+    bridge. The bridge itself, A_r(x, y) = ∑_k F_{r,k}(x) (x y / (x; x)_∞³)^k, is stated in
+    README.md and verified in exact arithmetic (not proved) by verification/verify.py for
+    eleven rational r and all columns k ≤ 13.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -236,6 +247,30 @@ status:
         - "Classical.choice"
         - "Quot.sound"
       comparator_config: "comparator.json"
+    - declaration: "FussCatalanQuasimodular.sigma1_coefficient_all_columns"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "FussCatalanQuasimodular.quasimodular_seed_spectral_gap"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "FussCatalanQuasimodular.fussCatalan_eq_zero_iff"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
     - declaration: "FussCatalanQuasimodular.k13_ramanujan_delta_decomp1"
       file: "Solution.lean"
       sorry_count: 0
@@ -245,6 +280,22 @@ status:
         - "Quot.sound"
       comparator_config: "comparator.json"
     - declaration: "FussCatalanQuasimodular.k13_ramanujan_delta_decomp2"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "FussCatalanQuasimodular.weight12_decompositions_unique"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "FussCatalanQuasimodular.k13_delta_onset_sharp"
       file: "Solution.lean"
       sorry_count: 0
       axioms:
@@ -263,37 +314,50 @@ automation:
     Automated tools assisted with symbolic derivation, formal Lean 4 proof construction, and
     pre-submission checks. Ahraz Arifuddin directed the research, verified the theorem
     statements and scope boundaries, and assumes sole human authorship and maintenance
-    responsibility.
+    responsibility. A subsequent automated pre-publication audit (AUDIT.md) added Theorems
+    3e, 3f, 3g, 4c and 4d, the statement-equivalence and axiom checker, the continuous
+    integration workflow, and the independent exact-arithmetic verification suite.
 
 fidelity:
   divergences: >-
     (1) Formal differential algebra scope vs. analytic q-series: Challenge.lean defines QPoly :=
     (Nat × Nat × Nat) → Rat as the formal graded Ramanujan algebra ℚ[[E₂, E₄, E₆]] equipped with
-    the explicit derivation QPoly.theta, rather than q-series in ℚ⟦q⟧. Consequently, all
-    identities hold as exact polynomial identities in the algebraically independent generators
-    (E₂, E₄, E₆), which implies every q-series identity via the standard evaluation homomorphism,
-    while the q-series embedding and Jacobi's 1829 cube identity are not formalised in this
-    repository.
+    the explicit derivation QPoly.theta, rather than q-series in ℚ⟦q⟧. As a type QPoly is the
+    power-series completion; every element occurring in a theorem statement has bounded weight
+    and is therefore a polynomial. Consequently, all identities hold as exact polynomial
+    identities in the algebraically independent generators (E₂, E₄, E₆), which implies the
+    corresponding q-series identities via the standard evaluation homomorphism on
+    ℚ[E₂, E₄, E₆], while that homomorphism, Ramanujan's differential system for the Eisenstein
+    q-series, and Jacobi's 1829 cube identity are not formalised in this repository.
     (2) Abstract covariant ladder hypothesis: covariant_ladder_from_diff_alg takes the
     logarithmic-derivative relation 8 θ J₀ = (E₂ - 1) J₀ as an explicit hypothesis over an
     arbitrary commutative ℚ-algebra with derivation θ, isolating the algebraic recurrence from
     the classical Euler-product identity for (q; q)_∞³.
     (3) Proof-free public interface vs. normalised internal kernel: to keep Challenge.lean
-    self-contained, proof-free, and strictly pure-Init (297 lines), public statements use Lean's
+    self-contained, proof-free, and strictly pure-Init, public statements use Lean's
     core Rat and QPoly := Mon → Rat, while internal modules in AllRFussCatalan/ compute over
-    normalised finite sparse representations (RatQ and QMod) and lift every result across an
-    explicit isomorphism qModToQPoly in AllRFussCatalan/Bridge.lean.
+    normalised finite sparse representations (RatQ and QMod) and lift every result across the
+    explicit injective ℚ-algebra homomorphism qModToQPoly (compatible with θ) in
+    AllRFussCatalan/Bridge.lean. Theorems 3e, 3f, 3g, 4c and 4d are proved directly on the
+    public API in AllRFussCatalan/Sharpness.lean.
     (4) Rational parameter r ∈ ℚ: the Master Formula, threshold law, and Columns 1-8 hold for
     every rational r ∈ ℚ (generalising the integer parameter r ∈ ℤ of Hanna's bivariate family
     via the formal binomial series rpowFPS r F = exp(r · log F)).
+    (5) Relative Δ-coefficients: the Δ-coefficient of the weight-12 slice of column 13 depends
+    on the chosen complement of ℚ E₁₂ ⊕ ℚ Δ in M̃₁₂; Theorems 4a/4d and 4b/4d give it for
+    θ(M̃₁₀) and for E₂ M̃₁₀ respectively, and Theorem 4c proves each is well defined. The
+    parameter r in Theorems 4a, 4b and 4d is inessential: the slice does not depend on r.
 
 review:
   status: "self-assessed"
   notes: >-
-    Verified locally on Lean v4.36.0 with zero external dependencies via lake build,
-    lake env leanchecker --fresh Solution, full #print axioms inspection on all 12 exported
-    theorems, and Palomar's source-requirements and formalization.yaml contract validators.
-    No independent external human peer review has taken place yet.
+    Verified on Lean v4.36.0 with zero external dependencies via scripts/check.sh: lake build,
+    lake env leanchecker --fresh Solution, exact statement equivalence between Challenge and
+    Solution, axiom inspection of all 17 exported theorems, and the exact-arithmetic
+    verification suite; also Palomar's source-requirements and formalization.yaml contract
+    validators. An automated (AI-assisted) audit of the formalisation and of the mathematics
+    is recorded in AUDIT.md together with its open items. No independent external human peer
+    review has taken place yet.
 
 alignment:
   namespace: "FussCatalanQuasimodular"
@@ -338,12 +402,32 @@ alignment:
       lean: "FussCatalanQuasimodular.root_collapse_dichotomy_vs_fussCatalan"
       module: "Solution"
       status: "proved"
+    - source: "Theorem 3e: Universal Σ₁-coefficient law: Ψ_{k,1} = -(k/24) E₂ for every k, and the weight-2 slice of F_{r,k} is β_k(r)^(k-3)/(k-3)! times that of Σ₁ for every column k ≥ 3 and every r ∈ ℚ."
+      lean: "FussCatalanQuasimodular.sigma1_coefficient_all_columns"
+      module: "Solution"
+      status: "proved"
+    - source: "Theorem 3f: The quasimodular seed is Φ = (1 - u)⁻¹ + E with E₀ = E₁ = E₂ = 0 and E₃ = Σ₁ ≠ 0 (spectral gap exactly 3), and F_{r,6} = C₆(r) + [u⁶]((1 - u)^(-6r) E) + 3 r Σ₁²."
+      lean: "FussCatalanQuasimodular.quasimodular_seed_spectral_gap"
+      module: "Solution"
+      status: "proved"
+    - source: "Theorem 3g: For k ≥ 1, fussCatalan r k = 0 if and only if r = s/k - 1 for some 0 ≤ s < k - 1."
+      lean: "FussCatalanQuasimodular.fussCatalan_eq_zero_iff"
+      module: "Solution"
+      status: "proved"
     - source: "Theorem 4a: Sharp k = 13 Ramanujan Δ cusp-form onset in M̃₁₂ = ℚ E₁₂ ⊕ ℚ Δ ⊕ θ(M̃₁₀) with r-independent Δ-coefficient -109967/150450048000."
       lean: "FussCatalanQuasimodular.k13_ramanujan_delta_decomp1"
       module: "Solution"
       status: "proved"
     - source: "Theorem 4b: Sharp k = 13 Ramanujan Δ cusp-form onset in M̃₁₂ = ℚ E₁₂ ⊕ ℚ Δ ⊕ E₂ M̃₁₀ with r-independent Δ-coefficient +32539/40120012800."
       lean: "FussCatalanQuasimodular.k13_ramanujan_delta_decomp2"
+      module: "Solution"
+      status: "proved"
+    - source: "Theorem 4c: Both weight-12 decompositions ℚ E₁₂ ⊕ ℚ Δ ⊕ θ(M̃₁₀) and ℚ E₁₂ ⊕ ℚ Δ ⊕ E₂ M̃₁₀ are direct: the E₁₂-coefficient, the Δ-coefficient and the weight-10 part are uniquely determined."
+      lean: "FussCatalanQuasimodular.weight12_decompositions_unique"
+      module: "Solution"
+      status: "proved"
+    - source: "Theorem 4d: Columns k ≤ 12 have weight ≤ 10; the weight-12 slice of column 13 is (1/13) Ψ_{13,6} for every r; and every decomposition of it in either form has exactly the coefficients of Theorems 4a and 4b."
+      lean: "FussCatalanQuasimodular.k13_delta_onset_sharp"
       module: "Solution"
       status: "proved"
 

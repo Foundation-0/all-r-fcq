@@ -13,7 +13,7 @@ self-assessed` for that reason. Everything below is reproducible with `scripts/c
   every exported theorem is proved without `sorry`, `native_decide` or extra axioms; an
   independent kernel replay succeeds; the statements in `Challenge.lean` and `Solution.lean`
   are identical terms; and Palomar's preflight pipeline (`leanprover/comparator` plus two
-  external kernels) passes.
+  external kernels) passes with no warnings.
 - The theorem statements say what the documentation claims they say. Every definition and
   statement was re-derived by hand and re-computed by an independent exact-arithmetic
   implementation. **No mathematical error was found.**
@@ -64,6 +64,11 @@ runs `leanprover/comparator` in a sandbox, and replays the build in two further 
 - The five theorems were therefore moved to `Supplement.lean` and the original 297-line
   challenge restored. They have thus been accepted by the official comparator once, and are
   now covered by checks 2, 3 and 6a instead.
+- In the final layout (commit `6947532`) the pipeline passes with no warnings and no errors:
+  the challenge is 297 lines, the comparator accepts the 12 names, and `nanoda` and `con-ron`
+  (4138 declarations) accept. Note that these two kernels now replay only what `Solution`
+  imports. The supplementary proofs were replayed by them in the `18e9a78` run, and are
+  replayed on every run of `scripts/check.sh` by `leanchecker --fresh Supplement`.
 
 **Not checked.**
 

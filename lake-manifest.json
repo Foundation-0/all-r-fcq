@@ -1,6 +1,6 @@
 {"version": "1.3.0",
  "packagesDir": ".lake/packages",
  "packages": [],
- "name": "all_r_fuss_catalan_quasimodular",
+ "name": "all_r_fcq",
  "lakeDir": ".lake",
  "fixedToolchain": false}

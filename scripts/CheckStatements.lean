@@ -2,6 +2,8 @@
 Copyright (c) 2026 Ahraz Arifuddin.
 Released under Apache 2.0 license.
 -/
+module
+
 import Lean
 
 /-!
@@ -115,7 +117,7 @@ def axiomsOf (env : Environment) (n : Name) : List String :=
   ((collectAxioms n : StateM Environment (Array Name)).run' env).toList.map toString
     |>.mergeSort (· < ·)
 
-def main (args : List String) : IO UInt32 := do
+public def main (args : List String) : IO UInt32 := do
   let [cfgPath] := args
     | IO.eprintln "usage: lake env lean --run scripts/CheckStatements.lean <comparator.json>"; return 2
   let cfg ← IO.ofExcept (Json.parse (← IO.FS.readFile cfgPath))

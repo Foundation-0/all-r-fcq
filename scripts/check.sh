@@ -30,7 +30,18 @@ fi
 if grep -nE '^[[:space:]]*import ' Challenge.lean; then
   fail "Challenge.lean must not import anything (it is the self-contained specification)"
 fi
-echo "no sorry, native_decide, axiom, opaque, unsafe or set_option in ${#proofs[@]} proof files"
+# Every Lean source, scripts included, must use the module system (a submission requirement):
+# its first line that is neither blank nor a comment must be `module`.
+for f in Challenge.lean "${proofs[@]}" scripts/*.lean; do
+  first=$(awk 'BEGIN { c = 0 }
+    { if (c == 0 && $0 ~ /^\/-/) c = 1
+      if (c == 1) { if ($0 ~ /-\/[[:space:]]*$/) c = 0; next }
+      if ($0 ~ /^[[:space:]]*$/ || $0 ~ /^--/) next
+      print; exit }' "$f")
+  [ "$first" = "module" ] || fail "$f does not begin with the module header"
+done
+echo "no sorry, native_decide, axiom, opaque, unsafe or set_option in ${#proofs[@]} proof files;" \
+     "every Lean file is a module"
 
 step "3/6  Challenge.lean definitions = AllRFussCatalan/Defs.lean; theorem lists agree everywhere"
 n=$(grep -n '^end FussCatalanQuasimodular$' AllRFussCatalan/Defs.lean | head -1 | cut -d: -f1)

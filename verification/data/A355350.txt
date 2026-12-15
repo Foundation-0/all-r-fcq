@@ -1,6 +1,7 @@
 # OEIS A355350 (Paul D. Hanna, Jun 29 2022), https://oeis.org/A355350
 # Triangle T(n,k), rows n = 0..12: coefficient of x^n y^k in A(x,y), where
 #   x*y = Sum_{n=-oo..+oo} (-1)^n x^(n(n+1)/2) A(x,y)^n.
+# Reproduced from the OEIS entry under the OEIS End-User License Agreement (https://oeis.org/LICENSE).
 1
 0 1
 0 3 1

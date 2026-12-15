@@ -83,49 +83,55 @@ meta() { grep -oE "^ *(- )?$1: \"FussCatalanQuasimodular\.[A-Za-z0-9_']+\"" form
            | sed -E 's/.*FussCatalanQuasimodular\.([^"]+)"/\1/'; }
 [ "$(meta declaration)" = "$cfg" ] || fail "formalization.yaml main_results and comparator.json differ"
 [ "$(meta lean)" = "$cfg" ] || fail "formalization.yaml alignment.statements and comparator.json differ"
-# Verify theorem declarations (types/binders) in Challenge.lean and Solution.lean match identically.
+# Verify full theorem statements (types/binders) in Challenge.lean and Solution.lean match identically.
 python3 -I -B - << 'PY'
-import re, sys
-def extract_sigs(path):
+import json, re, sys
+
+cfg = json.load(open("comparator.json", encoding="utf-8"))
+expected = [name.split(".", 1)[1] for name in cfg["theorem_names"]]
+
+def extract_sigs(path, end):
     text = open(path, encoding="utf-8").read()
-    # Grab each theorem from `theorem name` up to `:=`
+    # A statement runs from `theorem name` to its proof, not to the first `:=`:
+    # Theorems 2b and 2d contain `let ... := ...` inside the statement.
     sigs = {}
-    for m in re.finditer(r'(?m)^theorem\s+([A-Za-z0-9_\']+)(.*?):=', text, re.S):
-        name = m.group(1)
-        body = re.sub(r'\s+', ' ', m.group(2)).strip()
-        sigs[name] = body
+    for m in re.finditer(r"(?ms)^theorem\s+([A-Za-z0-9_']+)(.*?)" + end, text):
+        sigs[m.group(1)] = re.sub(r"\s+", " ", m.group(2)).strip()
     return sigs
-c = extract_sigs("Challenge.lean")
-s = extract_sigs("Solution.lean")
+
+c = extract_sigs("Challenge.lean", r":= by sorry$")
+s = extract_sigs("Solution.lean", r":=\s*\n\s+FussCatalanBridge\.")
+if list(c.keys()) != expected or list(s.keys()) != expected:
+    print(f"Signature extraction count/order mismatch: expected {len(expected)}, "
+          f"Challenge={len(c)}, Solution={len(s)}", file=sys.stderr)
+    sys.exit(1)
 if c != s:
-    for k in sorted(set(c) | set(s)):
+    for k in expected:
         if c.get(k) != s.get(k):
             print(f"Signature mismatch on {k}:\n  Challenge: {c.get(k)}\n  Solution : {s.get(k)}", file=sys.stderr)
     sys.exit(1)
-print(f"Challenge.lean and Solution.lean match on all {len(c)} theorem signatures")
+print(f"Challenge.lean and Solution.lean match on all {len(c)} full theorem signatures")
 PY
 echo "Challenge.lean: $lines lines, $bytes bytes; $n definition lines identical to Defs.lean; $(echo "$cfg" | wc -l | tr -d ' ') theorems aligned across all 4 files"
 
-step "4/6  axiom audit (Solution exported theorems + constructive computational core)"
+step "4/6  kernel statement parity and full axiom audit (exported theorems + all 5 constructive core modules)"
 axiom_out=$(
   {
     echo "import Solution"
-    echo "import AllRFussCatalan.ColumnsK1ToK8"
     for t in $cfg; do
       echo "#print axioms FussCatalanQuasimodular.$t"
     done
-    echo "#print axioms AllRFussCatalan.LagrangeBurgers.lagrangeFlow_quadratic_onset"
-    echo "#print axioms AllRFussCatalan.Quasimodular.masterFormula_eq_lagrangeFlow"
-    echo "#print axioms AllRFussCatalan.Columns.k13_ramanujan_delta_decomp1"
-    echo "#print axioms AllRFussCatalan.Columns.k13_ramanujan_delta_decomp2"
   } | lake env lean --stdin
 )
 printf '%s\n' "$axiom_out"
 python3 -I -B - "$axiom_out" << 'PY'
-import re, sys
+import json, re, sys
+
+cfg = json.load(open("comparator.json", encoding="utf-8"))
+expected_names = cfg["theorem_names"]
+allowed_pub = set(cfg["permitted_axioms"])
 text = sys.argv[1]
-allowed_pub = {"propext", "Classical.choice", "Quot.sound"}
-allowed_core = {"propext"}
+
 # Join wrapped `#print axioms` lines so each declaration is one record.
 records = []
 for line in text.splitlines():
@@ -136,10 +142,12 @@ for line in text.splitlines():
     elif line.strip():
         print(f"Unexpected #print axioms output: {line}", file=sys.stderr)
         sys.exit(1)
-seen = 0
+
+seen = []
 for rec in records:
-    if "does not depend on any axioms" in rec:
-        seen += 1
+    m_none = re.match(r"^'([^']+)' does not depend on any axioms$", rec)
+    if m_none:
+        seen.append(m_none.group(1))
         continue
     m = re.match(r"^'([^']+)' depends on axioms: \[([^\]]*)\]$", rec)
     if not m:
@@ -147,17 +155,154 @@ for rec in records:
         sys.exit(1)
     name, raw = m.group(1), m.group(2)
     axs = {a.strip() for a in raw.split(",") if a.strip()}
-    limit = allowed_core if name.startswith("AllRFussCatalan.") else allowed_pub
-    extra = axs - limit
+    extra = axs - allowed_pub
     if extra:
         print(f"Disallowed axioms on {name}: {sorted(extra)}", file=sys.stderr)
         sys.exit(1)
-    seen += 1
-if seen != 20:
-    print(f"Expected 20 axiom audit records, saw {seen}", file=sys.stderr)
+    seen.append(name)
+
+if seen != expected_names:
+    print(f"Expected {len(expected_names)} axiom audit records matching comparator.json, saw {len(seen)}", file=sys.stderr)
     sys.exit(1)
-print(f"Axiom audit passed ({seen} declarations checked: public <= standard 3, constructive core <= propext)")
+print(f"Exported theorem axiom audit passed ({len(seen)}/{len(expected_names)} declarations <= {sorted(allowed_pub)})")
 PY
+
+lake env lean --stdin << 'LEAN'
+import Lean
+open Lean
+
+def isCore (env : Environment) (n : Name) : Bool :=
+  match env.getModuleIdxFor? n with
+  | some idx =>
+    let root := env.header.moduleNames[idx.toNat]!.getRoot
+    root == `Init || root == `Std || root == `Lean
+  | none => false
+
+partial def reach (env : Environment) (e : Expr) (acc : NameSet) : NameSet := Id.run do
+  let mut acc := acc
+  for c in e.getUsedConstants do
+    if acc.contains c || isCore env c then continue
+    acc := acc.insert c
+    match env.find? c with
+    | some ci =>
+      acc := reach env ci.type acc
+      match ci with
+      | .defnInfo d => acc := reach env d.value acc
+      | .inductInfo i =>
+        for ctor in i.ctors do
+          if let some cc := env.find? ctor then
+            acc := reach env cc.type (acc.insert ctor)
+      | _ => pure ()
+    | none => pure ()
+  return acc
+
+def kind : ConstantInfo → String
+  | .defnInfo _ => "def" | .thmInfo _ => "theorem" | .axiomInfo _ => "axiom"
+  | .opaqueInfo _ => "opaque" | .inductInfo _ => "inductive" | .ctorInfo _ => "constructor"
+  | .recInfo _ => "recursor" | .quotInfo _ => "quot"
+
+def mismatch (a b : ConstantInfo) : Option String :=
+  if kind a != kind b then some s!"kind ({kind a} vs {kind b})"
+  else if a.levelParams != b.levelParams then some "universe parameters"
+  else if a.type != b.type then some "type"
+  else match a, b with
+    | .defnInfo x, .defnInfo y => if x.value != y.value then some "value" else none
+    | .inductInfo x, .inductInfo y =>
+      if x.ctors != y.ctors || x.numParams != y.numParams || x.numIndices != y.numIndices then
+        some "inductive signature"
+      else none
+    | .axiomInfo _, .axiomInfo _ => some "is an axiom"
+    | .opaqueInfo _, .opaqueInfo _ => some "is opaque"
+    | _, _ => none
+
+instance : MonadEnv (StateM Environment) where
+  getEnv := get
+  modifyEnv f := modify f
+
+def axiomsOf (env : Environment) (n : Name) : List String :=
+  ((collectAxioms n : StateM Environment (Array Name)).run' env).toList.map toString
+    |>.mergeSort (· < ·)
+
+def constructiveCore : List Name :=
+  [`AllRFussCatalan.RatQ, `AllRFussCatalan.FPS, `AllRFussCatalan.LagrangeBurgers,
+   `AllRFussCatalan.QuasimodularRing, `AllRFussCatalan.ColumnsK1ToK8]
+
+partial def usesNonPropext (env : Environment) (n : Name) :
+    StateM (Std.HashMap Name Bool) Bool := do
+  if let some b := (← get)[n]? then return b
+  modify (·.insert n false)
+  let some ci := env.find? n | return false
+  let mut deps := ci.type.getUsedConstants
+  if let some v := ci.value? (allowOpaque := true) then deps := deps ++ v.getUsedConstants
+  if let .inductInfo i := ci then deps := deps ++ i.ctors.toArray
+  let mut b := match ci with
+    | .axiomInfo _ => n != ``propext
+    | _ => false
+  for c in deps do
+    if b then break
+    if ← usesNonPropext env c then b := true
+  modify (·.insert n b)
+  return b
+
+#eval show IO Unit from do
+  let cfg ← IO.ofExcept (Json.parse (← IO.FS.readFile "comparator.json"))
+  let names ← IO.ofExcept (cfg.getObjValAs? (Array String) "theorem_names")
+  let permitted ← IO.ofExcept (cfg.getObjValAs? (Array String) "permitted_axioms")
+  let chalMod ← IO.ofExcept (cfg.getObjValAs? String "challenge_module")
+  let solMod ← IO.ofExcept (cfg.getObjValAs? String "solution_module")
+  initSearchPath (← findSysroot)
+  let load (m : String) : IO Environment :=
+    importModules #[{ module := m.toName }] {} (trustLevel := 1024)
+  let envC ← load chalMod
+  let envS ← load solMod
+  let mut seen : NameSet := {}
+  for s in names do
+    let n := s.toName
+    let (some c, some d) := (envC.find? n, envS.find? n)
+      | throw <| IO.userError s!"missing theorem {n} in {chalMod} or {solMod}"
+    unless c matches .thmInfo _ && d matches .thmInfo _ do
+      throw <| IO.userError s!"{n} is not a theorem in both {chalMod} and {solMod}"
+    if c.type != d.type || c.levelParams != d.levelParams then
+      throw <| IO.userError s!"elaborated statement mismatch on {n}"
+    let depsC := reach envC c.type {}
+    let depsS := reach envS d.type {}
+    for x in depsC do
+      unless depsS.contains x do
+        throw <| IO.userError s!"{x} used only in {chalMod} for {n}"
+    for x in depsS do
+      unless depsC.contains x do
+        throw <| IO.userError s!"{x} used only in {solMod} for {n}"
+      seen := seen.insert x
+      if let (some a, some b) := (envC.find? x, envS.find? x) then
+        if let some what := mismatch a b then
+          throw <| IO.userError s!"{x}: {what} differs between {chalMod} and {solMod}"
+    for a in axiomsOf envS n do
+      unless permitted.contains a do
+        throw <| IO.userError s!"forbidden axiom {a} on {n} in {solMod}"
+    for a in axiomsOf envC n do
+      unless permitted.contains a || a == "sorryAx" do
+        throw <| IO.userError s!"forbidden axiom {a} on {n} in {chalMod}"
+  let mut memo : Std.HashMap Name Bool := {}
+  let mut perMod : Std.HashMap Name Nat := {}
+  let mut coreTotal := 0
+  let mut offenders : Array Name := #[]
+  for (n, _) in envS.constants.toList do
+    let some idx := envS.getModuleIdxFor? n | continue
+    let modName := envS.header.moduleNames[idx.toNat]!
+    unless constructiveCore.contains modName do continue
+    coreTotal := coreTotal + 1
+    perMod := perMod.insert modName (perMod.getD modName 0 + 1)
+    let (b, memoNext) := (usesNonPropext envS n).run memo
+    memo := memoNext
+    if b then offenders := offenders.push n
+  for m in constructiveCore do
+    if perMod.getD m 0 == 0 then
+      throw <| IO.userError s!"constructive core module {m} had 0 declarations in {solMod}"
+  if !offenders.isEmpty then
+    throw <| IO.userError s!"constructive core declarations using axioms beyond propext: {offenders.toList.take 5}"
+  IO.println s!"Kernel parity passed: {names.size} elaborated statements and {seen.size} local dependencies identical in {chalMod} and {solMod}."
+  IO.println s!"Constructive core audit passed: all {coreTotal} declarations across {constructiveCore.length} modules use no axiom beyond propext."
+LEAN
 
 if [ "$quick" = 1 ]; then
   step "5/6  kernel replay skipped (--quick)"

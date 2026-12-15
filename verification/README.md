@@ -21,7 +21,7 @@ theorem statements, with code that shares nothing with the Lean proofs:
 | `hanna.py` | solves Hanna's equation `x y A^r = Σ_{m∈ℤ} (−1)^m x^{m(m+1)/2} A^m` directly, coefficient by coefficient, for any rational `r` |
 | `qm.py` | exact arithmetic in ℚ[E₂, E₄, E₆]: Ramanujan derivation, covariant ladder, `Ψ_{k,j}`, Master Formula, evaluation at Eisenstein q-series, exact linear solver |
 | `verify.py` | the checks |
-| `data/` | the OEIS triangles A355350 and A355360 (rows 0..12), as published |
+| `data/` | the OEIS triangles A355350 and A355360 (rows 0..12), reproduced from OEIS under the [OEIS End-User License Agreement](https://oeis.org/LICENSE) |
 
 ## What is checked
 

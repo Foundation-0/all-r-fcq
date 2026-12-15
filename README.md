@@ -88,7 +88,7 @@ This runs:
 1. `lake build` of `Challenge`, `Solution`, and `AllRFussCatalan` (all eight internal modules);
 2. a source hygiene scan for `sorry`, `native_decide`, `axiom`, `opaque`, `unsafe`, `set_option`, plus the `module` header check on every `.lean` file;
 3. verification that `Challenge.lean` stays within 300 lines and 32 KiB, matches `AllRFussCatalan/Defs.lean` byte-for-byte on all shared definitions, and aligns all sixteen theorem names and signatures across `Challenge.lean`, `Solution.lean`, `comparator.json`, and `formalization.yaml`;
-4. an axiom audit verifying that all sixteen exported theorems use only `{propext, Classical.choice, Quot.sound}` and that the constructive computational core uses at most `{propext}`;
+4. a kernel-level statement-parity and axiom audit verifying that all sixteen elaborated theorem statements and their supporting definitions coincide in `Challenge` and `Solution`, that exported theorems use only `{propext, Classical.choice, Quot.sound}`, and that every declaration across the five constructive computational modules uses at most `{propext}`;
 5. `lake env leanchecker --fresh Solution`, an independent kernel replay of `Solution` and all its imports (skipped under `--quick`);
 6. `python3 -I -B verification/verify.py`, an independent exact-arithmetic cross-check of the unformalised Hanna bridge, the OEIS triangles, and all headline identities.
 
@@ -96,4 +96,4 @@ The same script runs on every push and pull request via `.github/workflows/ci.ym
 
 ## Licence
 
-Released under the Apache-2.0 licence. See `LICENSE`.
+Released under the Apache-2.0 licence. See `LICENSE`. The two OEIS reference tables in `verification/data/` (`A355350.txt` and `A355360.txt`) are reproduced under the [OEIS End-User License Agreement](https://oeis.org/LICENSE).
